@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration Portal</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            background-color: #e6f2ff;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            width: 420px;
+            background: #ffffff;
+            margin: 40px auto;
+            padding: 20px 25px 30px 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #003366;
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 4px;
+            background-color: #003366;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #007700;
+        }
+        #msg {
+            text-align: center;
+            margin-top: 8px;
+            font-weight: bold;
+            color: green;
+        }
+        .table-container {
+            width: 90%;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        .download-btn {
+            width: auto;
+            padding: 8px 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Student Registration</h1>
+
+    <label>Full Name</label>
+    <input type="text" id="name">
+
+    <label>Email</label>
+    <input type="email" id="email">
+
+    <label>Phone Number</label>
+    <input type="text" id="phone">
+
+    <label>Department</label>
+    <select id="dept">
+        <option value="">Select Department</option>
+        <option>Computer Science</option>
+        <option>AI & ML</option>
+        <option>AI & DS</option>
+        <option>Cyber Security</option>
+        <option>ECE</option>
+        <option>Mechanical</option>
+        <option>Civil</option>
+    </select>
+
+    <label>Current Semester</label>
+    <select id="sem">
+        <option value="">Select Semester</option>
+        <option>1st Semester</option>
+        <option>2nd Semester</option>
+        <option>3rd Semester</option>
+        <option>4th Semester</option>
+        <option>5th Semester</option>
+        <option>6th Semester</option>
+        <option>7th Semester</option>
+        <option>8th Semester</option>
+    </select>
+
+    <label>Total Marks (out of 100)</label>
+    <input type="number" id="marks" min="0" max="100">
+
+    <button onclick="saveStudent()">Register Student</button>
+    <div id="msg"></div>
+</div>
+
+<div class="table-container">
+    <button class="download-btn" onclick="downloadCSV()">Download Excel (CSV)</button>
+    <table id="studentTable">
+        <thead>
+            <tr>
+                <th>Sl No</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Dept</th>
+                <th>Sem</th>
+                <th>Marks</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- rows will be added here -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // store all students in an array
+    let students = [];
+
+    function calculateGrade(marks) {
+        marks = Number(marks);
+        if (marks >= 90) return "A+";
+        if (marks >= 80) return "A";
+        if (marks >= 70) return "B+";
+        if (marks >= 60) return "B";
+        if (marks >= 50) return "C";
+        if (marks >= 35) return "D";
+        return "Fail";
+    }
+
+    function saveStudent() {
+        const name  = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const dept  = document.getElementById("dept").value;
+        const sem   = document.getElementById("sem").value;
+        const marks = document.getElementById("marks").value;
+
+        if (!name || !email || !phone || !dept || !sem || marks === "") {
+            alert("All fields are required!");
+            return;
+        }
+
+        if (isNaN(marks) || marks < 0 || marks > 100) {
+            alert("Marks must be between 0 and 100.");
+            return;
+        }
+
+        const grade = calculateGrade(marks);
+
+        const student = { name, email, phone, dept, sem, marks, grade };
+        students.push(student);
+
+        updateTable();
+        document.getElementById("msg").innerHTML =
+            "✅ Student Registered Successfully! Grade: " + grade;
+
+        // clear inputs
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("phone").value = "";
+        document.getElementById("dept").value = "";
+        document.getElementById("sem").value = "";
+        document.getElementById("marks").value = "";
+    }
+
+    function updateTable() {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        students.forEach((s, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${s.name}</td>
+                <td>${s.email}</td>
+                <td>${s.phone}</td>
+                <td>${s.dept}</td>
+                <td>${s.sem}</td>
+                <td>${s.marks}</td>
+                <td>${s.grade}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function downloadCSV() {
+        if (students.length === 0) {
+            alert("No data to download!");
+            return;
+        }
+
+        let csv = "Sl No,Name,Email,Phone,Department,Semester,Marks,Grade\n";
+        students.forEach((s, index) => {
+            csv += `${index + 1},${s.name},${s.email},${s.phone},${s.dept},${s.sem},${s.marks},${s.grade}\n`;
+        });
+
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement("a");
+        a.href = url;
+        a.download = "Students_Data.csv";
+        a.click();
+    }
+</script>
+
+</body>
+</html>
